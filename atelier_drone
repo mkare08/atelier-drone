@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Drone — mini-cours interactif</title>
+<style>
+:root{--bg:#0f1b2d;--card:#172a44;--card2:#1e3556;--tx:#eef3fa;--mut:#9fb3cc;--acc:#ff9f1c;--ok:#2ec27e;--ko:#ef5b5b;--line:#2c4569}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1523;border-bottom:1px solid var(--line);padding:10px 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{font-weight:800;letter-spacing:.3px}.brand span{color:var(--acc)}
+.count{font-size:13px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+main{max-width:720px;margin:0 auto;padding:16px 14px 90px}
+section{display:none}section.on{display:block}
+h1{font-size:26px;margin:6px 0 8px}h2{font-size:21px;margin:4px 0 6px}
+.goal{background:var(--card2);border-left:4px solid var(--acc);padding:10px 12px;border-radius:8px;margin:10px 0 16px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.mut{color:var(--mut)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--tx);padding:9px 12px;border-radius:10px}
+button.p{background:var(--acc);color:#1a1200;border-color:var(--acc);font-weight:700}
+button.sel{outline:2px solid var(--acc)}
+.grid{display:flex;flex-wrap:wrap;gap:8px}
+.info{background:#0b1523;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;min-height:56px}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;border-bottom:1px solid var(--line)}
+label.chk:last-child{border:0}
+input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+input[type=number]{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:#0b1523;color:var(--tx);font:inherit}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f label{font-size:13px;color:var(--mut)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.res div{background:#0b1523;border-radius:10px;padding:10px;text-align:center}
+.res b{display:block;font-size:24px;color:var(--acc)}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:13px;font-weight:700}
+.g{background:#12372a;color:var(--ok)}.o{background:#3d2b0c;color:var(--acc)}.r{background:#3d1717;color:var(--ko)}
+nav.bot{position:fixed;left:0;right:0;bottom:0;background:#0b1523;border-top:1px solid var(--line);padding:10px 14px;display:flex;justify-content:space-between;gap:10px;max-width:none}
+nav.bot button{flex:1;max-width:340px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:300px;margin:12px auto}
+.m{background:#0b1523;border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:13px}
+.m .lv{height:8px;border-radius:5px;background:var(--mut);margin-top:6px;transition:all .3s}
+.m.up{border-color:var(--ok)}.m.up .lv{background:var(--ok);width:100%}
+.m.dn{border-color:var(--ko)}.m.dn .lv{background:var(--ko);width:40%;margin:6px auto 0}
+.m.eq .lv{width:70%;margin:6px auto 0}
+.q{margin:14px 0}.q p{font-weight:600;margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.right{background:#12372a;border-color:var(--ok)}.opt.wrong{background:#3d1717;border-color:var(--ko)}
+.fb{font-size:14px;margin-top:6px}
+ol.rules{padding-left:22px}ol.rules li{margin:8px 0}
+.step{display:flex;gap:10px;margin:10px 0}.step b{flex:none;background:var(--acc);color:#1a1200;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand">🚁 Atelier <span>Drone</span></div><div class="count" id="count">0 / 8 modules</div></div>
+  <div class="bar"><i id="barfill"></i></div>
+</header>
+<main>
+
+<section id="m0">
+  <h1>Bienvenue à l'atelier Drone</h1>
+  <div class="goal"><b>Objectif :</b> comprendre comment un drone est construit et vole, le régler avec ArduPilot, et voler en sécurité. Durée : environ 45 minutes.</div>
+  <div class="card">
+    <b>Parcours</b>
+    <ol>
+      <li>Anatomie d'un drone</li><li>Comment il vole</li><li>Checklist avant vol</li><li>Calculateur poussée / autonomie</li><li>Mise en route ArduPilot</li><li>Chasse aux erreurs</li><li>Quiz final</li><li>Mémo des 10 règles</li>
+    </ol>
+  </div>
+  <p class="mut">Chaque module se termine par une action. Ta progression est comptée en haut. Appuie sur « Suivant » pour commencer.</p>
+</section>
+
+<section id="m1">
+  <h2>1. Anatomie d'un drone</h2>
+  <div class="goal"><b>Objectif :</b> nommer les 8 pièces principales et savoir à quoi elles servent.</div>
+  <p>Touche chaque pièce pour voir son rôle.</p>
+  <div class="grid" id="parts"></div>
+  <div class="info" id="partinfo">Choisis une pièce ci-dessus.</div>
+  <p class="mut" id="partcount"></p>
+</section>
+
+<section id="m2">
+  <h2>2. Comment un drone vole</h2>
+  <div class="goal"><b>Objectif :</b> comprendre que tout mouvement vient de la différence de vitesse entre les 4 moteurs (quadricoptère en X).</div>
+  <p>Choisis un mouvement et regarde les moteurs. Vue de dessus, avant du drone en haut.</p>
+  <div class="grid" id="moves"></div>
+  <div class="quad" id="quad"></div>
+  <div class="info" id="moveinfo">Choisis un mouvement.</div>
+  <p class="mut">Les moteurs sont à sens de rotation opposés deux par deux : leurs effets de rotation s'annulent quand tout est équilibré.</p>
+</section>
+
+<section id="m3">
+  <h2>3. Checklist avant vol</h2>
+  <div class="goal"><b>Objectif :</b> prendre l'habitude de vérifier avant chaque vol. Coche tout pour valider.</div>
+  <div class="card" id="check"></div>
+  <div class="info" id="checkinfo"></div>
+</section>
+
+<section id="m4">
+  <h2>4. Atelier : poussée et autonomie</h2>
+  <div class="goal"><b>Objectif :</b> vérifier qu'un drone peut décoller sans danger et estimer son temps de vol.</div>
+  <div class="card">
+    <div class="f">
+      <div><label for="w">Poids total (g)</label><input id="w" type="number" value="1200"></div>
+      <div><label for="t">Poussée max par moteur (g)</label><input id="t" type="number" value="900"></div>
+      <div><label for="c">Batterie (mAh)</label><input id="c" type="number" value="5000"></div>
+      <div><label for="a">Courant moyen en vol (A)</label><input id="a" type="number" value="15"></div>
+    </div>
+    <div class="res">
+      <div>Ratio poussée / poids<b id="r1">–</b><span id="r1t"></span></div>
+      <div>Autonomie estimée<b id="r2">–</b><span class="mut">minutes</span></div>
+    </div>
+    <p class="mut" style="font-size:13px">Formules : ratio = (4 × poussée) ÷ poids. Autonomie = capacité × 0,8 ÷ courant × 60 (on garde 20 % de réserve). C'est une estimation : mesure le courant réel avec un wattmètre ou les logs.</p>
+  </div>
+  <p>Repère : un ratio d'au moins 2 est recommandé pour un drone stable et sûr.</p>
+</section>
+
+<section id="m5">
+  <h2>5. Mise en route ArduPilot (Pixhawk)</h2>
+  <div class="goal"><b>Objectif :</b> suivre dans le bon ordre la configuration d'un contrôleur de vol. <b>Hélices démontées pendant tout le réglage.</b></div>
+  <div class="card" id="steps"></div>
+  <div class="info">Si le drone refuse d'armer, lis le message affiché : il indique la cause (ARMING_CHECK, compas, GPS…). Corrige la cause avant de toucher aux paramètres.</div>
+</section>
+
+<section id="m6">
+  <h2>6. Chasse aux erreurs</h2>
+  <div class="goal"><b>Objectif :</b> repérer les affirmations dangereuses. Vrai ou faux ?</div>
+  <div id="hunt"></div>
+  <p class="mut" id="huntcount"></p>
+</section>
+
+<section id="m7">
+  <h2>7. Quiz final</h2>
+  <div class="goal"><b>Objectif :</b> vérifier ce que tu as retenu. 6 questions.</div>
+  <div id="quiz"></div>
+  <div class="card" id="score" style="display:none"></div>
+</section>
+
+<section id="m8">
+  <h2>8. Mémo : les 10 règles du pilote</h2>
+  <div class="goal"><b>Objectif :</b> repartir avec l'essentiel. Capture cet écran ou recopie-le.</div>
+  <ol class="rules">
+    <li>Hélices démontées pour tout réglage sur table.</li>
+    <li>Batterie vérifiée : pas de gonflement, ni de choc, ni de câble abîmé.</li>
+    <li>Ne jamais charger une LiPo sans surveillance.</li>
+    <li>Calibrer accéléromètre, compas et radio avant le premier vol.</li>
+    <li>Vérifier le ratio poussée / poids (≥ 2).</li>
+    <li>Tester les modes de vol et le failsafe au sol.</li>
+    <li>Décoller dans une zone dégagée, loin du public.</li>
+    <li>Garder 20 à 30 % de batterie en réserve.</li>
+    <li>Lire les messages d'erreur avant de modifier un paramètre.</li>
+    <li>Se renseigner sur les règles locales de vol des drones avant de voler.</li>
+  </ol>
+  <div class="card">🎉 Atelier terminé. Reviens sur n'importe quel module avec « Précédent ».</div>
+</section>
+
+</main>
+<nav class="bot"><button id="prev">← Précédent</button><button id="next" class="p">Suivant →</button></nav>
+
+<script>
+var TOTAL=9, cur=0, seen={};
+try{var s=JSON.parse(localStorage.getItem('drone-seen')||'{}');if(s&&typeof s==='object')seen=s;}catch(e){}
+function save(){try{localStorage.setItem('drone-seen',JSON.stringify(seen));}catch(e){}}
+function show(n){
+  cur=Math.max(0,Math.min(TOTAL-1,n));
+  for(var i=0;i<TOTAL;i++)document.getElementById('m'+i).classList.toggle('on',i===cur);
+  if(cur>0){seen[cur]=1;save();}
+  var done=0;for(var k=1;k<TOTAL;k++)if(seen[k])done++;
+  document.getElementById('count').textContent=done+' / 8 modules';
+  document.getElementById('barfill').style.width=(done/8*100)+'%';
+  document.getElementById('prev').style.visibility=cur===0?'hidden':'visible';
+  document.getElementById('next').style.visibility=cur===TOTAL-1?'hidden':'visible';
+  window.scrollTo(0,0);
+}
+document.getElementById('prev').onclick=function(){show(cur-1)};
+document.getElementById('next').onclick=function(){show(cur+1)};
+
+/* Module 1 */
+var parts=[
+["Cadre (frame)","Le squelette. Il porte tous les composants. Matériaux courants : fibre de carbone, plastique, impression 3D."],
+["Moteurs","4 moteurs brushless qui font tourner les hélices. Leur taille (KV) doit être adaptée aux hélices et à la batterie."],
+["Hélices","Créent la poussée. Deux sens de rotation (CW et CCW) : ne jamais les mélanger."],
+["ESC","Variateur électronique : il transforme l'ordre du contrôleur en puissance pour chaque moteur."],
+["Contrôleur de vol","Le cerveau (ex. Pixhawk avec ArduPilot). Il lit les capteurs et ajuste les moteurs des centaines de fois par seconde."],
+["Batterie LiPo","Source d'énergie. Elle fournit beaucoup de courant mais demande des précautions : charge, stockage, transport."],
+["Récepteur radio","Reçoit les ordres de la télécommande et les transmet au contrôleur de vol."],
+["GPS et compas","Donnent la position et le cap. Ils permettent les modes automatiques (maintien de position, retour maison)."]
+];
+var seenP={};
+var pb=document.getElementById('parts');
+parts.forEach(function(p,i){
+  var b=document.createElement('button');b.textContent=p[0];
+  b.onclick=function(){
+    document.getElementById('partinfo').innerHTML='<b>'+p[0]+'</b><br>'+p[1];
+    seenP[i]=1;b.classList.add('sel');
+    document.getElementById('partcount').textContent=Object.keys(seenP).length+' / 8 pièces vues';
+  };
+  pb.appendChild(b);
+});
+
+/* Module 2 */
+var names=['Avant gauche','Avant droit','Arrière gauche','Arrière droit'];
+var dirs=['↻ CW','↺ CCW','↺ CCW','↻ CW'];
+var moves=[
+["Monter",[1,1,1,1],"Les 4 moteurs accélèrent ensemble."],
+["Descendre",[-1,-1,-1,-1],"Les 4 moteurs ralentissent ensemble."],
+["Avancer",[-1,-1,1,1],"Les moteurs arrière accélèrent, les avant ralentissent : le drone s'incline vers l'avant."],
+["Reculer",[1,1,-1,-1],"Les moteurs avant accélèrent, les arrière ralentissent."],
+["Pencher à droite",[1,-1,1,-1],"Les moteurs de gauche accélèrent, ceux de droite ralentissent."],
+["Pencher à gauche",[-1,1,-1,1],"Les moteurs de droite accélèrent, ceux de gauche ralentissent."],
+["Pivoter à droite",[-1,1,1,-1],"Les moteurs qui tournent dans le sens anti-horaire (CCW) accélèrent : leur réaction fait tourner le drone vers la droite."],
+["Pivoter à gauche",[1,-1,-1,1],"Les moteurs qui tournent dans le sens horaire (CW) accélèrent : le drone pivote vers la gauche."]
+];
+var quad=document.getElementById('quad');
+function draw(v){
+  quad.innerHTML='';
+  for(var i=0;i<4;i++){
+    var d=document.createElement('div');
+    var c=v?(v[i]>0?'up':v[i]<0?'dn':'eq'):'eq';
+    d.className='m '+c;
+    d.innerHTML=names[i]+'<br>'+dirs[i]+'<div class="lv"></div><div>'+(v?(v[i]>0?'+ vite':'− lent'):'stable')+'</div>';
+    quad.appendChild(d);
+  }
+}
+draw(null);
+var mb=document.getElementById('moves');
+moves.forEach(function(m){
+  var b=document.createElement('button');b.textContent=m[0];
+  b.onclick=function(){
+    [].forEach.call(mb.children,function(x){x.classList.remove('sel')});
+    b.classList.add('sel');draw(m[1]);
+    document.getElementById('moveinfo').innerHTML='<b>'+m[0]+'</b><br>'+m[2];
+  };
+  mb.appendChild(b);
+});
+
+/* Module 3 */
+var items=[
+"Batterie : pas de gonflement, câbles et connecteurs en bon état, bien chargée",
+"Hélices : sans fissure, bon sens (CW / CCW), bien serrées",
+"Cadre et bras : aucune vis desserrée, rien de fissuré",
+"Radio : télécommande chargée, drone et radio bien liés",
+"GPS : fix obtenu (si vol en mode automatique)",
+"Modes de vol et failsafe testés au sol",
+"Zone dégagée : pas de public proche, pas de fils ni d'arbres",
+"Météo : vent faible, pas de pluie, chaleur et poussière surveillées",
+"Les règles locales de vol sont connues et respectées"
+];
+var ck=document.getElementById('check');
+items.forEach(function(t){
+  var l=document.createElement('label');l.className='chk';
+  l.innerHTML='<input type="checkbox"><span>'+t+'</span>';
+  ck.appendChild(l);
+});
+ck.addEventListener('change',function(){
+  var n=ck.querySelectorAll('input:checked').length;
+  document.getElementById('checkinfo').innerHTML=n===items.length?'✅ <b>Prêt au vol.</b> Garde cette routine à chaque sortie.':n+' / '+items.length+' points vérifiés. Ne décolle pas tant que tout n\'est pas coché.';
+});
+document.getElementById('checkinfo').textContent='0 / '+items.length+' points vérifiés.';
+
+/* Module 4 */
+function calc(){
+  var w=+document.getElementById('w').value,t=+document.getElementById('t').value,c=+document.getElementById('c').value,a=+document.getElementById('a').value;
+  var r1=document.getElementById('r1'),r1t=document.getElementById('r1t'),r2=document.getElementById('r2');
+  if(!(w>0&&t>0)){r1.textContent='–';r1t.innerHTML='';}
+  else{
+    var r=4*t/w;r1.textContent=r.toFixed(1)+' : 1';
+    r1t.innerHTML=r<2?'<span class="tag r">Insuffisant</span>':r<=3?'<span class="tag g">Correct</span>':'<span class="tag o">Très nerveux</span>';
+  }
+  r2.textContent=(c>0&&a>0)?(c*0.8/1000/a*60).toFixed(1):'–';
+}
+['w','t','c','a'].forEach(function(id){document.getElementById(id).addEventListener('input',calc)});
+calc();
+
+/* Module 5 */
+var steps=[
+["Retirer les hélices","Sécurité d'abord, pour tout le réglage sur table."],
+["Installer le firmware","Dans Mission Planner, choisis la version adaptée à ta carte (ex. Pixhawk 1 avec 1 Mo de mémoire : build « Pixhawk1-1M »)."],
+["Choisir le type de châssis","Quadricoptère en X, par exemple."],
+["Calibrer l'accéléromètre","Pose le drone dans chaque position demandée, sans bouger."],
+["Calibrer le compas","Loin des objets métalliques, des câbles et des aimants."],
+["Calibrer la radio","Bouge tous les sticks et interrupteurs sur toute leur course."],
+["Régler les modes de vol","Commence simple : Stabilize, Loiter, RTL."],
+["Calibrer les ESC et vérifier les sens des moteurs","Chaque moteur doit tourner dans le bon sens, avant de remonter les hélices."],
+["Configurer les failsafes","Perte de radio, batterie faible : décide à l'avance de ce que fait le drone."],
+["Lire les messages d'armement","Corrige chaque cause avant de voler. Premier vol court, en stationnaire, à faible hauteur."]
+];
+var sd=document.getElementById('steps');
+steps.forEach(function(s,i){
+  sd.innerHTML+='<div class="step"><b>'+(i+1)+'</b><div><b style="background:none;color:inherit;display:block;width:auto;height:auto;border-radius:0;place-items:initial;font-size:16px">'+s[0]+'</b><span class="mut">'+s[1]+'</span></div></div>';
+});
+
+/* Module 6 */
+var hunt=[
+["On peut régler le contrôleur de vol avec les hélices montées, c'est plus réaliste.",false,"Faux. Un moteur peut démarrer par erreur : toujours hélices démontées."],
+["Une batterie LiPo gonflée peut encore servir si elle ne chauffe pas.",false,"Faux. Une batterie gonflée est dangereuse (risque d'incendie) : elle est mise hors service."],
+["Le compas doit être calibré loin des objets métalliques.",true,"Vrai. Le métal fausse le champ magnétique mesuré."],
+["Quand le drone vole, tout le monde peut s'approcher pour filmer.",false,"Faux. On garde une zone de sécurité sans public."],
+["Quand le drone refuse d'armer, il suffit de désactiver tous les contrôles.",false,"Faux. Le message indique la cause. On la corrige d'abord, et on ne désactive un contrôle que si on comprend son rôle."],
+["Un ratio poussée / poids de 2 ou plus est recommandé.",true,"Vrai. En dessous, le drone répond mal et manque de marge."],
+["On peut vider une batterie à 0 % pour gagner du temps de vol.",false,"Faux. Une décharge trop profonde abîme la LiPo et laisse sans réserve pour atterrir."]
+];
+var hd=document.getElementById('hunt'),hdone={},hok=0;
+hunt.forEach(function(h,i){
+  var d=document.createElement('div');d.className='card';
+  d.innerHTML='<p style="margin:0 0 8px">'+h[0]+'</p><div class="grid"><button data-a="1">Vrai</button><button data-a="0">Faux</button></div><div class="fb"></div>';
+  d.querySelectorAll('button').forEach(function(b){
+    b.onclick=function(){
+      if(hdone[i])return;hdone[i]=1;
+      var ans=b.getAttribute('data-a')==='1',good=ans===h[1];
+      if(good)hok++;
+      d.querySelector('.fb').innerHTML=(good?'✅ ':'❌ ')+h[2];
+      document.getElementById('huntcount').textContent='Score : '+hok+' / '+Object.keys(hdone).length+' (sur '+hunt.length+')';
+    };
+  });
+  hd.appendChild(d);
+});
+
+/* Module 7 */
+var qs=[
+["Quel composant est le « cerveau » du drone ?",["Le variateur (ESC)","Le contrôleur de vol","Le récepteur radio"],1,"Le contrôleur de vol lit les capteurs et pilote les moteurs."],
+["Pour avancer, un quadricoptère en X…",["accélère les moteurs arrière","accélère les moteurs avant","arrête deux moteurs"],0,"Les moteurs arrière accélèrent : le drone s'incline vers l'avant."],
+["Que fait-on avant tout réglage sur table ?",["On monte les hélices","On retire les hélices","On désactive le GPS"],1,"Sécurité : un moteur peut démarrer par erreur."],
+["Un drone de 1 000 g avec 4 moteurs de 400 g de poussée chacun a un ratio de :",["1,6","2,5","4"],0,"4 × 400 = 1 600 g, soit 1,6 fois le poids : insuffisant (moins de 2)."],
+["Que faire si une batterie LiPo gonfle ?",["La charger plus lentement","La mettre hors service","L'utiliser pour des vols courts"],1,"Une batterie gonflée est dangereuse : on ne l'utilise plus."],
+["Le drone refuse d'armer. Premier réflexe ?",["Lire le message d'erreur","Désactiver tous les contrôles","Changer de batterie"],0,"Le message indique la cause à corriger."]
+];
+var qd=document.getElementById('quiz'),qans={},qsc=0;
+qs.forEach(function(q,i){
+  var d=document.createElement('div');d.className='q card';
+  d.innerHTML='<p>'+(i+1)+'. '+q[0]+'</p>';
+  var fb=document.createElement('div');fb.className='fb';
+  q[1].forEach(function(o,j){
+    var b=document.createElement('button');b.className='opt';b.textContent=o;
+    b.onclick=function(){
+      if(qans[i]!==undefined)return;qans[i]=j;
+      var kids=d.querySelectorAll('.opt');
+      kids[q[2]].classList.add('right');
+      if(j===q[2])qsc++;else b.classList.add('wrong');
+      fb.textContent=q[3];
+      if(Object.keys(qans).length===qs.length){
+        var sc=document.getElementById('score');sc.style.display='block';
+        sc.innerHTML='<b>Score final : '+qsc+' / '+qs.length+'</b><br>'+(qsc===qs.length?'Parfait, tu es prêt.':qsc>=4?'Bien. Relis les modules des erreurs.':'Reprends les modules 2 à 5, puis refais le quiz.');
+      }
+    };
+    d.appendChild(b);
+  });
+  d.appendChild(fb);qd.appendChild(d);
+});
+
+show(0);
+</script>
+</body>
+</html>
